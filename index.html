@@ -107,6 +107,14 @@ h1{font-family:var(--cond);font-weight:700;font-size:36px;line-height:1}
 .sets{margin-top:10px;display:grid;gap:8px}
 .set{display:grid;grid-template-columns:22px 1fr 1fr 52px;gap:8px;align-items:center}
 .set.f1{grid-template-columns:22px 1fr 52px}
+.set.f3{grid-template-rows:auto auto}
+.set.f3 .setn{grid-row:1 / 3}
+.set.f3 label:nth-of-type(3){grid-column:2 / 4;grid-row:2}
+.set.f3 .ok{grid-column:4;grid-row:1 / 3;height:100%}
+.pace{margin:8px 0 0;font-size:14px;color:var(--ink-2)}
+.pace b{color:var(--ink)}
+.runwk{margin:0 0 6px;font-size:15px}
+.runwk b{font-family:var(--cond);font-size:19px}
 .setn{font-family:var(--cond);font-weight:700;font-size:18px;color:var(--ink-2);text-align:center}
 .fld{position:relative;display:block;min-width:0}
 .fld input{width:100%;height:52px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-family:var(--cond);font-weight:600;font-size:26px;padding:0 40px 0 10px;-webkit-appearance:none;appearance:none}
@@ -156,6 +164,7 @@ h1{font-family:var(--cond);font-weight:700;font-size:36px;line-height:1}
 .rest.show{transform:none}
 .rest.end{background:var(--yellow);color:var(--yellow-ink)}
 .rest-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+.rest-in>div:first-child{min-width:0}
 .rest-time{font-family:var(--cond);font-weight:700;font-size:44px;line-height:1}
 .rest-name{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rest-btns{display:flex;gap:6px}
@@ -204,16 +213,8 @@ h1{font-family:var(--cond);font-weight:700;font-size:36px;line-height:1}
 'use strict';
 
 /* ---------- Programme ---------- */
-var COU = [
-  {id:'chin_tuck',g:'Bloc cou',n:'Chin tuck',d:'Tenue 5 s par rep',s:3,r:'10',t:'body',rest:30},
-  {id:'chin_tuck_sol',g:'Bloc cou',n:'Chin tuck allongé, tête décollée',s:3,r:'25"',t:'timebw',rest:30},
-  {id:'iso_cou',g:'Bloc cou',n:'Isométrique cou 4 directions',d:'Main contre la tête, 50 % de force, 2 × 15 s par direction',t:'check'},
-  {id:'shrug',g:'Bloc cou',n:'Shrug haltères',d:'Tenue 2 s en haut',s:3,r:'12',rest:60},
-  {id:'prone_y',g:'Bloc cou',n:'Prone Y raise',d:'Léger, trapèze inférieur',s:3,r:'12',rest:45},
-  {id:'pushup_plus',g:'Bloc cou',n:'Push-up plus',d:'Poussée des omoplates en fin de pompe',s:3,r:'12',t:'body',rest:45}
-];
 var P = [
-  {key:'S1',short:'Lun',name:'Haut A',sub:'Pec et dos horizontal',ex:[
+  {key:'S1',short:'Lun',name:'Haut A',sub:'Pec et dos horizontal + course 5-6 km',ex:[
     {id:'echauf_ep',n:'Échauffement épaules',d:'Face pull, rotation externe, wall slide : 2 × 15 chacun',t:'check'},
     {id:'dev_incl_h',n:'Développé incliné haltères 30°',s:4,r:'6-8',rest:150},
     {id:'row_barre',n:'Rowing barre pronation',d:'Ou T-bar. Omoplates basses avant de tirer',s:4,r:'6-8',rest:150},
@@ -222,8 +223,9 @@ var P = [
     {id:'ecarte_poulie',n:'Écarté poulie basse vers haute',s:3,r:'12-15',rest:60},
     {id:'pullover',n:'Pull-over poulie haute',s:3,r:'12-15',rest:60},
     {id:'curl_incl',n:'Curl incliné haltères',s:3,r:'10-12',rest:60},
-    {id:'mcgill',n:'McGill Big 3',d:'Curl-up, side plank, bird dog : 2 tours',t:'check'}
-  ].concat(COU)},
+    {id:'mcgill',n:'McGill Big 3',d:'Curl-up, side plank, bird dog : 2 tours',t:'check'},
+    {id:'course',g:'Course',n:'Course Z2',d:'Après la muscu, ou le matin avec 6 h d’écart. FC 130-145, cadence 170-180 pas/min.',t:'run',km:[5,5,6,6,4]}
+  ]},
   {key:'S2',short:'Mar',name:'Bas force + plyo',sub:'Force, sauts et tendons',ex:[
     {id:'pogo',n:'Pogo jumps',d:'Genoux verrouillés, contact sol court',s:3,r:'12',t:'body',rest:45},
     {id:'iso_quad',n:'Leg extension iso 60° ou Spanish squat iso',d:'70 % de ta charge 10RM, immobile',s:5,r:'45"',t:'time',rest:60},
@@ -237,16 +239,16 @@ var P = [
     {id:'mollets',n:'Mollets debout genou tendu',s:4,r:'8-12',rest:60},
     {id:'copenhagen',n:'Copenhagen plank',d:'Par côté',s:2,r:'20"',t:'timebw',rest:45}
   ]},
-  {key:'S3',short:'Mer',name:'Cardio + mobilité',sub:'Z2, genoux, hanches, prehab',ex:[
-    {id:'z2',g:'Cardio',n:'Vélo ou rameur Z2',d:'30-40 min, FC 130-145, tu dois pouvoir parler',t:'cardio'},
+  {key:'S3',short:'Mer',name:'Course + mobilité',sub:'Sortie longue, genoux, hanches, prehab',ex:[
+    {id:'course',g:'Course',n:'Course Z2, sortie longue',d:'Avant le prehab. FC 130-145, tu dois pouvoir parler. Douleur tibia, genou ou Achille > 3/10 : vélo Z2 à la place.',t:'run',km:[6,7,8,9,6]},
     {id:'squat_decl',g:'Genoux',n:'Squat décliné 1 jambe',d:'Talon surélevé, tempo 3-0-3, par jambe',s:3,r:'8',rest:60},
     {id:'abduction',g:'Genoux',n:'Abduction hanche câble ou clamshell lesté',d:'Par côté',s:3,r:'15',rest:45},
     {id:'hanches',g:'Hanches',n:'Circuit hanches',d:'90/90 3 × 8, Cossack 3 × 6/côté, couch stretch 2 × 60 s, pigeon 2 × 60 s, squat suspendu 3 × 45 s',t:'check'},
     {id:'prehab_ep',g:'Épaules',n:'Prehab épaules',d:'Cuban press léger 3 × 12, scap pull-ups 3 × 8, serratus wall slide 3 × 10',t:'check'},
     {id:'back_ext',g:'Bas du dos',n:'Back extension contrôlée',s:3,r:'15',rest:60},
     {id:'dead_bug',g:'Bas du dos',n:'Dead bug lesté',s:3,r:'10',rest:45}
-  ].concat(COU)},
-  {key:'S4',short:'Jeu',name:'Haut B',sub:'Dos et vertical',ex:[
+  ]},
+  {key:'S4',short:'Jeu',name:'Haut B',sub:'Dos et vertical + course optionnelle',ex:[
     {id:'tractions',n:'Tractions lestées prise neutre',d:'kg = lest ajouté',s:4,r:'5-7',rest:150},
     {id:'dev_mil',n:'Développé militaire haltères assis',d:'Landmine press si épaule sensible',s:4,r:'6-8',rest:120},
     {id:'tirage_v',n:'Tirage vertical prise large',s:3,r:'10-12',rest:90},
@@ -255,7 +257,8 @@ var P = [
     {id:'face_pull',n:'Face pull corde',s:3,r:'20',rest:45},
     {id:'elev_lat',n:'Élévations latérales',d:'Zéro haussement d’épaules',s:3,r:'15',rest:45},
     {id:'ext_tri',n:'Extension triceps overhead',s:3,r:'12',rest:60},
-    {id:'rot_ext',n:'Rotation externe câble coude 90°',s:3,r:'15',rest:45}
+    {id:'rot_ext',n:'Rotation externe câble coude 90°',s:3,r:'15',rest:45},
+    {id:'course',g:'Course',n:'Course Z2 (optionnelle)',d:'À sauter si les jambes sont lourdes ou s’il y a entraînement volley ce jour-là.',t:'run',km:[4,5,5,6,0]}
   ]},
   {key:'S5',short:'Ven',name:'Détente + puissance',sub:'Veille de match : moitié du volume',ex:[
     {id:'sprint_bike',n:'Sprint assault bike ou rameur',d:'Résistance haute, départ arrêté',s:6,r:'10"',t:'timebw',rest:90},
@@ -271,14 +274,17 @@ var P = [
 ];
 var EX = {};
 P.forEach(function(p){ p.ex.forEach(function(e){ if(!EX[e.id]) EX[e.id]=e; }); });
+var LEGACY = [{id:'z2',n:'Vélo ou rameur Z2',t:'cardio'}];
+LEGACY.forEach(function(e){ if(!EX[e.id]) EX[e.id]=e; });
+function exDef(key,id){ var p=prog(key); if(p) for(var i=0;i<p.ex.length;i++) if(p.ex[i].id===id) return p.ex[i]; return EX[id]; }
 function prog(key){ for(var i=0;i<P.length;i++) if(P[i].key===key) return P[i]; return null; }
 
 var WEEKS = [
-  {n:1,t:'Base',d:'RIR 2-3, technique propre.'},
+  {n:1,t:'Base',d:'RIR 2-3, technique propre. Course : si tu débutes, alterne 4 min de course et 1 min de marche.'},
   {n:2,t:'Montée',d:'+2,5 kg en haut, +5 kg en bas, ou +1 rep.'},
   {n:3,t:'Montée',d:'+2,5 / +5 kg, RIR 1.'},
   {n:4,t:'Push',d:'RIR 0-1 sur la dernière série.'},
-  {n:5,t:'Décharge',d:'Moitié du volume, charges à 70 %, isométriques genoux conservés.'}
+  {n:5,t:'Décharge',d:'Moitié du volume, charges à 70 %, isométriques genoux conservés. Course réduite, pas de sortie le jeudi.'}
 ];
 
 var TYPES = {
@@ -288,6 +294,7 @@ var TYPES = {
   body:  [{k:'b',u:'reps',m:'numeric'}],
   jump:  [{k:'a',u:'cm',m:'decimal'},{k:'b',u:'reps',m:'numeric'}],
   cardio:[{k:'a',u:'min',m:'numeric'},{k:'b',u:'bpm',m:'numeric'}],
+  run:   [{k:'a',u:'km',m:'decimal'},{k:'b',u:'min',m:'decimal'},{k:'c',u:'bpm',m:'numeric'}],
   check: []
 };
 function tOf(e){ return e.t || 'load'; }
@@ -308,6 +315,10 @@ function num(v){ if(v===''||v==null) return null; var n=parseFloat(String(v).rep
 function fnum(n){ if(n==null) return ''; return String(Math.round(n*100)/100).replace('.',','); }
 function fmtRest(s){ if(s<=90) return s+' s'; var m=Math.floor(s/60), r=s%60; return r? m+' min '+r : m+' min'; }
 function defB(e){ var n=parseInt(e.r,10); return isFinite(n)?n:null; }
+function fmtPace(sec){ if(!(sec>0)) return ''; var m=Math.floor(sec/60), s=Math.round(sec-m*60); if(s===60){ m++; s=0; } return m+':'+pad(s); }
+function paceOf(r){ return (r && r.a>0 && r.b>0) ? r.b*60/r.a : null; }
+function runTarget(e,w){ return e && e.km ? e.km[Math.min(Math.max((w||1),1),5)-1] : null; }
+function runTargetText(e,w){ var km=runTarget(e,w); w=w||1; return km ? 'Objectif semaine '+w+' : '+fnum(km)+' km en Z2' : 'Semaine '+w+' de décharge : pas de course ce jour-là'; }
 function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
 var CHECK = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -387,7 +398,7 @@ function saveProfile(){
 function setSync(st, code){ state.sync=st; state.syncCode=code||null; paintSync(); }
 function syncText(){
   if(!state.ready) return 'Chargement…';
-  if(state.mode==='local') return 'Enregistré sur cet appareil';
+  if(state.mode==='local') return 'Enregistré';
   if(state.sync==='saving') return 'Enregistrement…';
   if(state.sync==='error') return state.syncCode==='quota_exceeded' ? 'Stockage plein' : 'Échec, toucher pour réessayer';
   return 'Enregistré';
@@ -465,7 +476,7 @@ function tabSessions(){
   }
   h+='<section class="cycle" aria-label="Semaine du cycle"><div class="cycle-h"><h2>Semaine '+w+' sur 5</h2><span>'+W.t+'</span></div>'+
      '<div class="strip">'+WEEKS.map(function(x){ return '<button type="button" data-act="week" data-n="'+x.n+'" class="'+(x.n===w?'on':'')+'" aria-pressed="'+(x.n===w)+'" aria-label="Semaine '+x.n+'">'+x.n+'</button>'; }).join('')+'</div>'+
-     '<p>'+W.d+'</p><p class="hint">Touche un numéro pour recaler ta semaine de cycle.</p></section>';
+     '<p>'+W.d+'</p>'+runWeekLine(w)+'<p class="hint">Touche un numéro pour recaler ta semaine de cycle.</p></section>';
   P.forEach(function(p){
     var last=doneSessions().filter(function(s){return s.key===p.key;})[0];
     h+='<button type="button" class="scard" data-act="start" data-key="'+p.key+'"><span class="sday">'+p.short+'</span><span class="sbody"><strong>'+esc(p.name)+'</strong><span>'+esc(p.sub)+'</span></span><span class="slast">'+(last?'Dernière '+fmtShort(last.date):'Pas encore faite')+'</span></button>';
@@ -473,6 +484,12 @@ function tabSessions(){
   return h;
 }
 
+function runWeekLine(w){
+  var m0=mondayOf(new Date()), m1=new Date(m0.getFullYear(),m0.getMonth(),m0.getDate()+6), a=dstr(m0), b=dstr(m1), done=0, target=0;
+  allSessions().forEach(function(s){ if(!s.sets||s.date<a||s.date>b) return; Object.keys(s.sets).forEach(function(id){ var e=EX[id]; if(!e||tOf(e)!=='run') return; (s.sets[id]||[]).forEach(function(r){ if(r.ok&&r.a>0) done+=r.a; }); }); });
+  P.forEach(function(p){ p.ex.forEach(function(e){ if(tOf(e)==='run') target+=runTarget(e,w)||0; }); });
+  return '<p class="runwk">Course cette semaine : <b>'+fnum(Math.round(done*10)/10)+' / '+target+' km</b></p>';
+}
 function sessionVolume(s){
   var v=0, n=0;
   Object.keys(s.sets||{}).forEach(function(id){
@@ -530,7 +547,7 @@ function tabWeight(){
     var r=(rate>=0?'+':'')+fnum(Math.round(rate*100)/100)+' kg/semaine. ';
     if(rate>0.35) msg=r+'Plus rapide que la cible de +0,25 : réduis le surplus d’environ 150 kcal/jour.';
     else if(rate>=0.1) msg=r+'Dans la cible, continue comme ça.';
-    else msg=r+'Sous la cible de +0,25 : ajoute environ 150 kcal/jour.';
+    else msg=r+'Sous la cible de +0,25 : ajoute environ 200 kcal/jour. Jours de course : environ 70 kcal de plus par km couru.';
   }
   h+='<section class="wstat"><div class="big">'+fnum(last.kg)+' <small>kg</small></div><p class="rate">'+msg+'</p>'+spark(w.slice(-30).map(function(x){return x.kg;}))+'</section>';
   h+='<section>'+w.slice().reverse().map(function(x){ return '<div class="wrow"><span>'+esc(fmtDate(x.d))+'</span><span><b>'+fnum(x.kg)+' kg</b> <button type="button" data-act="wdel" data-d="'+x.d+'" aria-label="Supprimer la pesée du '+esc(fmtDate(x.d))+'">Supprimer</button></span></div>'; }).join('')+'</section>';
@@ -545,6 +562,7 @@ function fmtSet(e, r){
   if(t==='timebw') return b!=null?fnum(b)+' s':'fait';
   if(t==='body') return b!=null?fnum(b):'fait';
   if(t==='cardio') return (a!=null?fnum(a)+' min':'')+(b!=null?', '+fnum(b)+' bpm':'');
+  if(t==='run'){ var pc=paceOf(r); return [a!=null?fnum(a)+' km':'', b!=null?fnum(b)+' min':'', pc?fmtPace(pc)+'/km':'', r.c!=null?fnum(r.c)+' bpm':''].filter(Boolean).join(', ')||'fait'; }
   return 'fait';
 }
 function lastFor(exId, excludeId){
@@ -558,7 +576,7 @@ function ensureSets(s){
   s.sets=s.sets||{};
   p.ex.forEach(function(e){ if(!s.sets[e.id]) s.sets[e.id]=blankSets(e); });
 }
-function blankSets(e){ var t=tOf(e), n=(t==='check'||t==='cardio')?1:(e.s||3), a=[]; for(var i=0;i<n;i++) a.push({a:null,b:null,ok:false}); return a; }
+function blankSets(e){ var t=tOf(e), n=(t==='check'||t==='cardio'||t==='run')?1:(e.s||3), a=[]; for(var i=0;i<n;i++) a.push(t==='run'?{a:null,b:null,c:null,ok:false}:{a:null,b:null,ok:false}); return a; }
 
 function viewSession(){
   var s=cur(), p=prog(s.key); ensureSets(s);
@@ -580,7 +598,7 @@ function viewSession(){
 function exBlock(s,e){
   var t=tOf(e), fields=TYPES[t], rows=s.sets[e.id]||[];
   var last=lastFor(e.id, s.id), lastRows=last?last.sets[e.id].filter(function(x){return x.ok;}):[];
-  var target=[(e.s&&e.r)?e.s+' × '+e.r:'', e.rest&&t!=='check'&&t!=='cardio'?'repos '+fmtRest(e.rest):''].filter(Boolean).join(', ');
+  var target=t==='run' ? runTargetText(e, s.week) : [(e.s&&e.r)?e.s+' × '+e.r:'', e.rest&&t!=='check'&&t!=='cardio'?'repos '+fmtRest(e.rest):''].filter(Boolean).join(', ');
   var complete=rows.length && rows.every(function(r){return r.ok;});
   var h='<section class="ex'+(complete?' complete':'')+'" data-ex="'+e.id+'"><div class="ex-h"><h3>'+esc(e.n)+'</h3>'+(t!=='check'?'<button type="button" class="linkbtn" data-act="exhist">Progrès</button>':'')+'</div>';
   if(target) h+='<p class="target">'+esc(target)+'</p>';
@@ -591,22 +609,23 @@ function exBlock(s,e){
     h+='<button type="button" class="checkbig'+(on?' on':'')+'" data-act="ok" data-i="0" aria-pressed="'+!!on+'">'+(on?'Fait':'Marquer comme fait')+'</button>';
   } else {
     h+='<div class="sets">'+rows.map(function(r,i){ return setRow(e,fields,r,i,lastRows); }).join('')+'</div>';
-    if(t!=='cardio') h+='<div class="setacts"><button type="button" class="minor" data-act="addset">Ajouter une série</button>'+(rows.length>1?'<button type="button" class="minor" data-act="rmset">Retirer la dernière</button>':'')+'</div>';
+    if(t==='run'){ var pr=paceOf(rows[0]); if(pr) h+='<p class="pace">Allure moyenne : <b>'+fmtPace(pr)+' /km</b></p>'; }
+    if(t!=='cardio'&&t!=='run') h+='<div class="setacts"><button type="button" class="minor" data-act="addset">Ajouter une série</button>'+(rows.length>1?'<button type="button" class="minor" data-act="rmset">Retirer la dernière</button>':'')+'</div>';
   }
   return h+'</section>';
 }
 function setRow(e,fields,r,i,lastRows){
   var ph=lastRows[i]||lastRows[lastRows.length-1]||{};
-  var h='<div class="set'+(fields.length===1?' f1':'')+(r.ok?' done':'')+'" data-i="'+i+'"><span class="setn">'+(i+1)+'</span>';
+  var h='<div class="set'+(fields.length===1?' f1':'')+(fields.length===3?' f3':'')+(r.ok?' done':'')+'" data-i="'+i+'"><span class="setn">'+(i+1)+'</span>';
   fields.forEach(function(f){
-    var pv = ph[f.k]!=null ? ph[f.k] : (f.k==='b' && tOf(e)!=='cardio' ? defB(e) : null);
+    var pv = tOf(e)==='run' ? (f.k==='a' ? (runTarget(e,(cur()||{}).week)||null) : null) : (ph[f.k]!=null ? ph[f.k] : (f.k==='b' && tOf(e)!=='cardio' ? defB(e) : null));
     h+='<label class="fld"><input type="text" inputmode="'+f.m+'" autocomplete="off" data-f="'+f.k+'" value="'+(r[f.k]!=null?fnum(r[f.k]):'')+'" placeholder="'+(pv!=null?fnum(pv):'')+'" aria-label="'+f.u+', série '+(i+1)+'"><span class="u">'+f.u+'</span></label>';
   });
   return h+'<button type="button" class="ok" data-act="ok" data-i="'+i+'" aria-pressed="'+!!r.ok+'" aria-label="Valider la série '+(i+1)+'">'+CHECK+'</button></div>';
 }
 function rerenderEx(exId){
   var s=cur(), sec=app.querySelector('section[data-ex="'+exId+'"]'); if(!s||!sec) return;
-  var tmp=document.createElement('div'); tmp.innerHTML=exBlock(s,EX[exId]);
+  var tmp=document.createElement('div'); tmp.innerHTML=exBlock(s,exDef(s.key,exId));
   sec.replaceWith(tmp.firstChild);
 }
 
@@ -615,7 +634,10 @@ function viewDetail(){
   var h='<div class="topbar"><div class="tb-in"><button type="button" class="back" data-act="back-hist">Retour</button><div class="tb-title"><span>'+p.short+'</span> '+esc(p.name)+'</div><button type="button" class="sync" id="sync" data-act="retry" disabled></button></div></div><main class="wrap">';
   var vv=sessionVolume(s);
   h+='<p class="wk" style="margin:14px 0 4px">'+esc(fmtDate(s.date))+', semaine '+(s.week||'?')+'</p><p class="wkd">'+vv.n+' séries validées'+(vv.v?', '+fmtVol(vv.v)+' kg soulevés':'')+'</p>';
-  p.ex.forEach(function(e){
+  var seen={}, dl=p.ex.slice();
+  p.ex.forEach(function(e){ seen[e.id]=1; });
+  Object.keys(s.sets||{}).forEach(function(id){ if(!seen[id]&&EX[id]) dl.push(EX[id]); });
+  dl.forEach(function(e){
     var rows=(s.sets&&s.sets[e.id]||[]).filter(function(r){return r.ok;}); if(!rows.length) return;
     h+='<div class="dex"><h3>'+esc(e.n)+'</h3><p>'+esc(tOf(e)==='check'?'Fait':rows.map(function(r){return fmtSet(e,r);}).join(', '))+'</p></div>';
   });
@@ -632,12 +654,13 @@ function metricOf(e, s){
     if(t==='load'){ if(r.a>0&&r.b>0) v = r.b<=15 ? r.a*(1+r.b/30) : r.a; }
     else if(t==='jump') v=r.a;
     else if(t==='cardio') v=r.a;
+    else if(t==='run'){ var pc=paceOf(r); v=pc!=null?-pc:null; }
     else v=r.b;
     if(v!=null && (best==null||v>best)) best=v;
   });
   return best;
 }
-var METRIC_LABEL={load:'1RM estimé (kg)',jump:'Meilleure hauteur (cm)',time:'Meilleure tenue (s)',timebw:'Meilleure tenue (s)',body:'Meilleure série (reps)',cardio:'Durée (min)'};
+var METRIC_LABEL={load:'1RM estimé (kg)',jump:'Meilleure hauteur (cm)',time:'Meilleure tenue (s)',timebw:'Meilleure tenue (s)',body:'Meilleure série (reps)',cardio:'Durée (min)',run:'Allure (min/km)'};
 function openExHist(exId){
   var e=EX[exId], t=tOf(e);
   var list=doneSessions().filter(function(s){ return s.sets&&s.sets[exId]&&s.sets[exId].some(function(x){return x.ok;}); }).slice(0,12);
@@ -647,7 +670,8 @@ function openExHist(exId){
     var vals=list.slice().reverse().map(function(s){return metricOf(e,s);}).filter(function(v){return v!=null;});
     if(vals.length){
       var best=Math.max.apply(null,vals);
-      h+='<p class="metric">'+METRIC_LABEL[t]+', record sur la période : <b>'+fnum(Math.round(best*10)/10)+'</b></p>'+spark(vals);
+      h+='<p class="metric">'+METRIC_LABEL[t]+', record sur la période : <b>'+(t==='run'?fmtPace(-best)+' /km':fnum(Math.round(best*10)/10))+'</b></p>'+spark(vals);
+      if(t==='run') h+='<p class="metric">À FC égale, une allure qui baisse veut dire que ton cardio progresse.</p>';
     }
     h+=list.map(function(s){ return '<div class="mrow"><span>'+esc(fmtDate(s.date))+'</span><span>'+esc(s.sets[exId].filter(function(r){return r.ok;}).map(function(r){return fmtSet(e,r);}).join(', '))+'</span></div>'; }).join('');
   }
