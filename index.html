@@ -306,7 +306,7 @@ h1,h2,h3,p{margin:0}
 .vals td,.vals th{padding:6px 4px;border-bottom:1px solid var(--line-2);text-align:left;font-weight:400}
 .vals th{color:var(--ink-2)}
 .vals td:last-child,.vals th:last-child{text-align:right}
-.segs{display:flex;gap:6px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
+.segs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .segs button{flex:none;height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:600;color:var(--ink-2)}
 .segs button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .empty{font-size:14px;color:var(--ink-2);padding:14px 0 4px}
@@ -382,45 +382,42 @@ h1,h2,h3,p{margin:0}
 (function(){
 'use strict';
 var STANDALONE=true;
-var VERSION='5.0';
+var VERSION='6.0';
 
 /* ---------- Programme ---------- */
 /* Séries par semaine de cycle (1 à 5) */
 var M=[3,3,4,4,2], S=[2,3,3,3,2], I=[2,2,3,3,1];
 /* m : groupe musculaire compté dans le volume, inc : pas de charge (kg), bar : barre de 20 kg, wu : échauffement proposé, hold : charge gardée (exercice explosif) */
 var P=[
-  {key:'S1',short:'Lun',name:'Haut A',sub:'Pecs, dos épais, bras + course',ex:[
+  {key:'S1',short:'Lun',name:'Haut A',sub:'Pecs, dos épais, bras',ex:[
     {id:'echauf_ep',n:'Échauffement épaules',d:'Face pull poulie 2 × 15, rotation externe poulie 2 × 15, wall slide 2 × 10',t:'check'},
     {id:'dev_incl_h',n:'Développé incliné haltères 30°',d:'Omoplates serrées et basses, descente 2 s jusqu’au haut des pecs. kg = un haltère',s:M,r:'6-8',rest:150,m:'pecs',inc:2,wu:1},
     {id:'row_appuye',n:'Rowing haltères buste appuyé',d:'Poitrine sur banc incliné 30°, coudes vers les hanches, pause 1 s en haut',s:M,r:'8-10',rest:120,m:'dos',inc:2},
-    {id:'dev_couche',n:'Développé couché barre',d:'Pieds ancrés, barre au bas des pecs, pas de rebond',s:S,r:'8-10',rest:120,m:'pecs',inc:2.5,bar:20,wu:1},
+    {id:'dev_couche',n:'Développé couché barre',d:'Pieds ancrés, barre au bas des pecs, pas de rebond. kg = total avec la barre',s:S,r:'8-10',rest:120,m:'pecs',inc:2.5,bar:20,wu:1},
     {id:'tirage_h',n:'Tirage horizontal poulie prise serrée',d:'Buste fixe, laisse les omoplates s’ouvrir devant puis tire',s:S,r:'10-12',rest:90,m:'dos',inc:2.5},
     {id:'ecarte_poulie',n:'Écarté poulie basse vers haute',d:'Haut des pecs : les mains se rejoignent à hauteur du menton',s:I,r:'12-15',rest:60,m:'pecs',inc:2.5},
     {id:'pullover',n:'Pull-over poulie haute',d:'Bras presque tendus, ramène la barre jusqu’aux cuisses',s:I,r:'12-15',rest:60,m:'dos',inc:2.5},
     {id:'elev_lat_poulie',n:'Élévations latérales poulie, 1 bras',d:'Câble derrière le corps, monte jusqu’à l’épaule, zéro haussement. Par bras',s:I,r:'12-15',rest:45,m:'epaules',inc:2.5},
     {id:'curl_incl',n:'Curl incliné haltères',d:'Superset : enchaîne direct avec l’extension triceps corde, puis repos',s:I,r:'10-12',rest:15,m:'biceps',inc:2},
     {id:'pushdown',n:'Extension triceps poulie haute, corde',d:'Coudes collés au corps, écarte la corde en bas',s:I,r:'12-15',rest:75,m:'triceps',inc:2.5},
-    {id:'mcgill',n:'McGill Big 3',d:'Curl-up, gainage latéral, bird dog : 3 × 10 s chacun, par côté',t:'check'},
-    {id:'course',g:'Course',n:'Course Z2',d:'Après la muscu, ou le matin avec 6 h d’écart. FC 130-145, cadence 170-180 pas/min',t:'run',km:[5,5,6,6,5]}
+    {id:'mcgill',n:'McGill Big 3',d:'Curl-up, gainage latéral, bird dog : 3 × 10 s chacun, par côté',t:'check'}
   ]},
-  {key:'S2',short:'Mar',name:'Bas force + plyo',sub:'Force, sauts et tendons',ex:[
-    {id:'pogo',nopr:1,n:'Pogo jumps',d:'Genoux verrouillés, rebond sur les chevilles, contact sol court',s:S,r:'12',t:'body',rest:45},
-    {id:'iso_quad',n:'Leg extension isométrique',d:'Genoux pliés à 60°, 70 % de ta charge 10RM, immobile',s:[5,5,5,5,5],r:'45"',t:'time',rest:60},
-    {id:'box_jump',n:'Box jump',d:'Pieds joints, réception silencieuse, redescends en marchant. cm = hauteur de la box',s:[3,4,5,5,3],r:'3',t:'jump',rest:90},
-    {id:'squat',n:'Squat barre',d:'80-85 % du max (75 % en semaine 1). Descente contrôlée, sous la parallèle',s:[3,4,4,4,2],r:'4-5',rest:180,m:'quadris',inc:5,bar:20,wu:1},
-    {id:'rdl',n:'Soulevé de terre roumain',d:'Barre collée aux cuisses, dos neutre, stop quand les ischios tirent',s:S,r:'6-8',rest:120,m:'ischios',inc:5,bar:20,wu:1},
+  {key:'S2',short:'Mar',name:'Bas force',sub:'Squat, quadris, genoux, mollets',ex:[
+    {id:'echauf_bas',n:'Échauffement bas du corps',d:'Vélo 5 min, 90/90 × 8 par côté, goblet squat léger 2 × 8, pont fessier 2 × 10',t:'check'},
+    {id:'iso_quad',n:'Leg extension isométrique',d:'Genoux pliés à 60°, 70 % de ta charge 10RM, immobile. Protège le tendon rotulien',s:[5,5,5,5,5],r:'45"',t:'time',rest:60},
+    {id:'squat',n:'Squat barre',d:'Sous la parallèle, descente contrôlée, remontée la plus rapide possible. kg = total avec la barre',s:[3,4,4,4,2],r:'4-6',rest:180,m:'quadris',inc:5,bar:20,wu:1},
     {id:'split_atg',n:'Fente bulgare profonde haltères',d:'Pied arrière sur banc, le genou avant peut dépasser les orteils. Par jambe',s:S,r:'8',rest:90,m:'quadris',inc:2},
-    {id:'nordic',n:'Nordic curl',d:'Pieds bloqués sous une barre chargée, descente la plus lente possible, remonte avec les mains',s:S,r:'5',t:'body',rest:90,m:'ischios'},
+    {id:'rdl',n:'Soulevé de terre roumain',d:'Barre collée aux cuisses, dos neutre, stop quand les ischios tirent. kg = total avec la barre',s:S,r:'6-8',rest:120,m:'ischios',inc:5,bar:20,wu:1},
     {id:'legext_exc',n:'Leg extension excentrique',d:'Monte en 1 s, descends en 3 s',s:S,r:'10',rest:75,m:'quadris',inc:2.5},
+    {id:'nordic',n:'Nordic curl',d:'Pieds bloqués sous une barre chargée, descente la plus lente possible, remonte avec les mains',s:S,r:'5',t:'body',rest:90,m:'ischios'},
+    {id:'mollets',n:'Mollets debout machine',d:'Genoux tendus, pause 2 s en bas en étirement, montée rapide',s:[3,3,4,4,2],r:'8-12',rest:60,m:'mollets',inc:5},
     {id:'tibialis',n:'Tibialis raise dos au mur',d:'Talons à 30 cm du mur, lève les pointes de pieds au max. kg = charge ajoutée',s:S,r:'20',rest:45,inc:1},
-    {id:'mollets',n:'Mollets debout machine',d:'Genoux tendus, pause 2 s en bas en étirement',s:[3,3,4,4,2],r:'8-12',rest:60,m:'mollets',inc:5},
-    {id:'copenhagen',nopr:1,n:'Copenhagen plank',d:'Pied du haut posé sur un banc. Par côté',s:[2,2,3,3,2],r:'20"',t:'timebw',rest:45}
+    {id:'copenhagen',nopr:1,n:'Copenhagen plank',d:'Pied du haut posé sur un banc. Protège l’aine dans les déplacements latéraux. Par côté',s:[2,2,3,3,2],r:'20"',t:'timebw',rest:45,m:'adducteurs'}
   ]},
-  {key:'S3',short:'Mer',name:'Course + prehab',sub:'Sortie longue, genoux, épaules, tronc',ex:[
-    {id:'course',g:'Course',n:'Course Z2, sortie longue',d:'En premier. FC 130-145, tu dois pouvoir parler. Douleur tibia, genou ou Achille > 3/10 : vélo Z2 à la place',t:'run',km:[6,7,8,9,6]},
-    {id:'squat_decl',g:'Genoux et mollets',n:'Squat 1 jambe talon surélevé',d:'Talon sur un disque, 3 s en descente, 3 s en montée. Par jambe',s:S,r:'8',rest:60,m:'quadris',inc:2.5},
-    {id:'abduction',g:'Genoux et mollets',n:'Abduction hanche machine',d:'Pause 1 s jambes écartées',s:I,r:'15',rest:45,m:'fessiers',inc:2.5},
-    {id:'mollets_assis',g:'Genoux et mollets',n:'Mollets assis machine',d:'Travaille le soléaire, qui protège le tendon d’Achille en course. Pause 2 s en bas',s:S,r:'15',rest:45,m:'mollets',inc:5},
+  {key:'S3',short:'Mer',name:'Prehab + tronc',sub:'Épaules, trapèzes, genoux, tronc',ex:[
+    {id:'squat_decl',g:'Genoux et chevilles',n:'Squat 1 jambe talon surélevé',d:'Talon sur un disque, 3 s en descente, 3 s en montée. Par jambe',s:S,r:'8',rest:60,m:'quadris',inc:2.5},
+    {id:'mollets_assis',g:'Genoux et chevilles',n:'Mollets assis machine',d:'Travaille le soléaire, qui protège le tendon d’Achille. Pause 2 s en bas',s:S,r:'15',rest:45,m:'mollets',inc:5},
+    {id:'abduction',g:'Genoux et chevilles',n:'Abduction hanche machine',d:'Pause 1 s jambes écartées. Garde les genoux alignés à la réception',s:I,r:'15',rest:45,m:'fessiers',inc:2.5},
     {id:'hanches',g:'Hanches',n:'Circuit hanches',d:'90/90 3 × 8, Cossack squat 3 × 6 par côté, couch stretch 2 × 60 s, pigeon 2 × 60 s, squat profond tenu 3 × 45 s',t:'check'},
     {id:'prehab_ep',g:'Épaules et trapèzes',n:'Activation omoplates',d:'Scap pull-ups 3 × 8, serratus wall slide 3 × 10',t:'check'},
     {id:'y_prone',g:'Épaules et trapèzes',n:'Y couché sur banc incliné',d:'Haltères légers, pouces vers le haut, omoplates vers les poches arrière',s:S,r:'12',rest:45,m:'trapezes',inc:1},
@@ -429,52 +426,50 @@ var P=[
     {id:'rot_ext',g:'Épaules et trapèzes',n:'Rotation externe poulie, position de smash',d:'Coude à hauteur d’épaule plié à 90°, descente lente 3 s. Par bras',s:I,r:'15',rest:45,inc:1},
     {id:'back_ext',g:'Tronc',n:'Back extension 45°',d:'Monte jusqu’à l’alignement du corps, pas plus haut',s:S,r:'15',rest:60,m:'tronc',inc:2.5},
     {id:'dead_bug',g:'Tronc',n:'Dead bug lesté',d:'Haltère léger bras tendus, bas du dos collé au sol. Par côté',s:S,r:'10',rest:45,m:'tronc',inc:1},
+    {id:'suitcase',g:'Tronc',n:'Tenue valise, 1 haltère',d:'Un haltère lourd dans une main, debout immobile, épaules à niveau, sans te pencher. Par côté',s:S,r:'30"',t:'time',rest:45,m:'tronc'},
     {id:'crunch_poulie',g:'Tronc',n:'Crunch poulie haute à genoux',d:'Enroule la colonne, coudes vers les cuisses, hanches fixes',s:I,r:'12-15',rest:60,m:'tronc',inc:2.5}
   ]},
-  {key:'S4',short:'Jeu',name:'Haut B',sub:'Dos large, épaules, bras + course',ex:[
+  {key:'S4',short:'Jeu',name:'Haut B',sub:'Dos large, épaules, bras',ex:[
     {id:'echauf_ep',n:'Échauffement épaules',d:'Face pull poulie 2 × 15, rotation externe poulie 2 × 15, wall slide 2 × 10',t:'check'},
-    {id:'tractions',n:'Tractions lestées prise neutre',d:'Menton au-dessus de la barre, bras tendus en bas. kg = lest ajouté',s:M,r:'5-7',rest:150,m:'dos',inc:2.5},
+    {id:'tractions',n:'Tractions lestées prise neutre',d:'Paumes face à face, menton au-dessus des poignées, bras tendus en bas. kg = lest ajouté',s:M,r:'5-7',rest:150,m:'dos',inc:2.5},
     {id:'dev_mil',n:'Développé militaire haltères assis',d:'Dossier à 80°, coudes un peu devant, pas de cambrure. kg = un haltère',s:M,r:'6-8',rest:120,m:'epaules',inc:2,wu:1},
     {id:'tirage_v',n:'Tirage vertical prise large',d:'Poitrine sortie, barre vers le haut des pecs',s:S,r:'10-12',rest:90,m:'dos',inc:2.5},
     {id:'dips',n:'Dips lestés',d:'Buste penché en avant, descends jusqu’à épaules au niveau des coudes, pas plus bas. kg = lest ajouté',s:S,r:'8-10',rest:120,m:'pecs',inc:2.5},
     {id:'row_1bras',n:'Rowing haltère 1 bras',d:'Main et genou sur un banc, tire vers la hanche. Par bras',s:S,r:'10-12',rest:75,m:'dos',inc:2},
-    {id:'pec_deck',n:'Pec deck',d:'Coudes légèrement pliés, pause 1 s mains jointes',s:I,r:'12-15',rest:60,m:'pecs',inc:2.5},
+    {id:'pec_deck',n:'Pec deck',d:'Coudes légèrement pliés, omoplates basses, pause 1 s mains jointes',s:I,r:'12-15',rest:60,m:'pecs',inc:2.5},
     {id:'elev_lat',n:'Élévations latérales haltères',d:'Zéro haussement d’épaules, monte jusqu’à l’horizontale',s:I,r:'15',rest:45,m:'epaules',inc:1},
     {id:'curl_marteau',n:'Curl marteau haltères',d:'Superset : enchaîne direct avec l’extension triceps au-dessus de la tête, puis repos',s:I,r:'10-12',rest:15,m:'biceps',inc:2},
-    {id:'ext_tri',n:'Extension triceps au-dessus de la tête, poulie',d:'Dos à la poulie, corde derrière la tête, étire bien en bas',s:I,r:'12',rest:75,m:'triceps',inc:2.5},
-    {id:'course',g:'Course',n:'Course Z2',d:'Après la muscu. Reste facile : demain c’est détente',t:'run',km:[5,5,5,6,5]}
+    {id:'ext_tri',n:'Extension triceps au-dessus de la tête, poulie',d:'Dos à la poulie, corde derrière la tête, étire bien en bas',s:I,r:'12',rest:75,m:'triceps',inc:2.5}
   ]},
-  {key:'S5',short:'Ven',name:'Détente + puissance',sub:'Veille de match : qualité, pas fatigue',ex:[
-    {id:'sprint_bike',nopr:1,n:'Sprint vélo, résistance max',d:'Départ arrêté, 10 s à fond, repos complet',s:[4,4,5,5,3],r:'10"',t:'timebw',rest:90},
-    {id:'stick',nopr:1,n:'Réception depuis box 40 cm',d:'Descends de la box, atterris genoux vers l’extérieur, tiens 2 s immobile',s:[2,3,3,3,2],r:'3',t:'body',rest:60},
-    {id:'saut_vert',n:'Saut vertical 2 appuis',d:'Bras libres, touche le plus haut possible. cm = hauteur atteinte au repère mural',s:[3,3,4,4,2],r:'3',t:'jump',rest:90},
-    {id:'drop_jump',nopr:1,n:'Drop jump depuis box 30 cm',d:'Laisse-toi tomber, rebondis le plus vite et le plus haut possible',s:[2,2,3,3,2],r:'3',t:'body',rest:90},
-    {id:'squat_jump',n:'Squat jump haltères',d:'Haltères de 10 à 15 kg, quart de squat puis saut max, réception amortie',s:[2,2,3,3,2],r:'4',rest:120,inc:2,hold:1},
-    {id:'hip_thrust',n:'Hip thrust barre explosif',d:'60 % du max, montée la plus rapide possible, pause 1 s en haut',s:[2,2,3,3,2],r:'6',rest:120,m:'fessiers',inc:5,bar:20,hold:1},
-    {id:'stepup',n:'Step-up explosif sur banc 40 cm',d:'Pousse fort sur la jambe du haut, le genou opposé monte. Par jambe',s:[2,2,2,2,1],r:'4',rest:90,inc:2,hold:1},
+  {key:'S5',short:'Ven',name:'Bas puissance',sub:'Chaîne arrière, latéral, puissance sans saut',ex:[
+    {id:'echauf_bas',n:'Échauffement bas du corps',d:'Vélo 5 min, 90/90 × 8 par côté, goblet squat léger 2 × 8, pont fessier 2 × 10',t:'check'},
+    {id:'kb_swing',n:'Kettlebell swing',d:'Coup de hanches explosif, bras relâchés, la cloche monte à hauteur de poitrine. Dos neutre',s:S,r:'10-15',rest:75,m:'fessiers',inc:4},
     {id:'slam',n:'Med ball slam',d:'Ballon au-dessus de la tête, frappe le sol de toutes tes forces, comme un smash',s:S,r:'5',rest:60,inc:1,hold:1},
-    {id:'pallof',n:'Pallof press poulie',d:'Bras tendus tenus 2 s, résiste à la rotation. Par côté',s:[2,2,3,3,2],r:'12',rest:45,m:'tronc',inc:2.5},
-    {id:'chopper',n:'Wood chopper poulie, haut vers bas',d:'Rotation explosive depuis les hanches, retour lent. Par côté',s:[2,2,3,3,2],r:'8',rest:45,m:'tronc',inc:2.5}
-  ]},
-  {key:'CL',short:'Club',name:'Bloc volley',sub:'Au gymnase : épaules, approches, saut max',ex:[
-    {id:'echauf_club',n:'Échauffement épaules sans matériel',d:'Wall slide 2 × 10, Y-T-W allongé au sol 2 × 8, rotations externes bras à 90° 2 × 15, moulinets de bras',t:'check'},
-    {id:'approches',n:'Approches progressives',d:'6 approches 3 pas à 80-90 %, sans frapper',t:'check'},
-    {id:'saut_approche',n:'Approche 3 pas + saut max',d:'Juste après l’échauffement, quand tu es frais. Repos complet. cm = hauteur atteinte (repère mural)',s:[4,5,5,5,3],r:'2',t:'jump',rest:60},
-    {id:'retour_club',n:'Retour au calme',d:'Étirement trapèzes 2 × 30 s par côté, couch stretch 60 s par côté',t:'check'}
+    {id:'rot_throw',n:'Lancer rotatif med ball contre le mur',d:'De profil au mur, la rotation part des hanches, lance fort et rattrape. Par côté',s:S,r:'5',rest:60,inc:1,hold:1},
+    {id:'trapbar',n:'Soulevé de terre trap bar',d:'Hanches et genoux ensemble, pousse le sol le plus vite possible, descente contrôlée. kg = total avec la barre',s:M,r:'4-6',rest:180,m:'fessiers',inc:5,wu:1},
+    {id:'stepup',n:'Step-up haltères sur banc 40 cm',d:'Toute la poussée sur la jambe du haut, le pied du bas ne pousse pas. Par jambe',s:S,r:'6-8',rest:90,m:'quadris',inc:2},
+    {id:'lat_lunge',n:'Fente latérale goblet',d:'Grand pas sur le côté, fesses en arrière, l’autre jambe tendue, pieds à plat. Par côté',s:S,r:'8',rest:75,m:'adducteurs',inc:2},
+    {id:'hip_thrust',n:'Hip thrust barre',d:'Menton rentré, montée rapide, pause 1 s en haut en serrant les fessiers. kg = total avec la barre',s:S,r:'8-10',rest:120,m:'fessiers',inc:5,bar:20},
+    {id:'leg_curl',n:'Leg curl assis',d:'Pause 1 s jambes pliées, retour lent en 3 s',s:I,r:'10-12',rest:60,m:'ischios',inc:2.5},
+    {id:'pallof',n:'Pallof press poulie',d:'Bras tendus tenus 2 s, résiste à la rotation. Par côté',s:[2,2,3,3,2],r:'12',rest:45,m:'tronc',inc:2.5}
   ]}
 ];
 var EX={};
 P.forEach(function(p){ p.ex.forEach(function(e){ if(!EX[e.id]) EX[e.id]=e; }); });
-var LEGACY=[{id:'z2',n:'Vélo ou rameur Z2',t:'cardio'},{id:'row_barre',n:'Rowing barre pronation'},{id:'trapbar_jump',n:'Trap bar jump'},{id:'medball',n:'Rotations med ball'}];
+/* Exercices retirés du programme : gardés pour afficher l'historique */
+var LEGACY=[{id:'z2',n:'Vélo ou rameur Z2',t:'cardio'},{id:'row_barre',n:'Rowing barre pronation'},{id:'trapbar_jump',n:'Trap bar jump'},{id:'medball',n:'Rotations med ball'},{id:'course',n:'Course Z2',t:'run'},{id:'pogo',n:'Pogo jumps',t:'body',nopr:1},{id:'box_jump',n:'Box jump',t:'jump'},{id:'sprint_bike',n:'Sprint vélo',t:'timebw',nopr:1},{id:'stick',n:'Réception depuis box 40 cm',t:'body',nopr:1},{id:'saut_vert',n:'Saut vertical 2 appuis',t:'jump'},{id:'drop_jump',n:'Drop jump',t:'body',nopr:1},{id:'squat_jump',n:'Squat jump haltères'},{id:'chopper',n:'Wood chopper poulie'},{id:'echauf_club',n:'Échauffement épaules sans matériel',t:'check'},{id:'approches',n:'Approches progressives',t:'check'},{id:'saut_approche',n:'Approche 3 pas + saut max',t:'jump'},{id:'retour_club',n:'Retour au calme',t:'check'}];
+var OLD_NAMES={CL:'Bloc volley'};
+/* Nom des anciennes versions d'une séance, reconnues à un exercice retiré */
+var OLD_BY_EX=[['S2','pogo','Bas force + plyo'],['S3','course','Course + prehab'],['S5','saut_vert','Détente + puissance'],['S5','sprint_bike','Détente + puissance']];
 LEGACY.forEach(function(e){ if(!EX[e.id]) EX[e.id]=e; });
 var PLAN=['S1','S2','S3','S4','S5',null,null];
-var MUSCLES=[['pecs','Pecs'],['dos','Dos'],['epaules','Épaules'],['trapezes','Trapèzes'],['biceps','Biceps'],['triceps','Triceps'],['quadris','Quadriceps'],['ischios','Ischios'],['fessiers','Fessiers'],['mollets','Mollets'],['tronc','Tronc']];
+var MUSCLES=[['pecs','Pecs'],['dos','Dos'],['epaules','Épaules'],['trapezes','Trapèzes'],['biceps','Biceps'],['triceps','Triceps'],['quadris','Quadriceps'],['ischios','Ischios'],['fessiers','Fessiers'],['adducteurs','Adducteurs'],['mollets','Mollets'],['tronc','Tronc']];
 var WEEKS=[
-  {n:1,t:'Reprise',d:'Séries réduites, charges 10 % sous tes dernières, RIR 3. Technique parfaite. Course : si tu débutes, alterne 4 min de course et 1 min de marche.'},
+  {n:1,t:'Reprise',d:'Séries réduites, charges 10 % sous tes dernières, RIR 3. Technique parfaite.'},
   {n:2,t:'Construction',d:'Les séries augmentent, l’appli les ajoute toute seule. RIR 2 : garde 2 reps en réserve.'},
   {n:3,t:'Volume',d:'Toutes les séries. +2,5 kg en haut, +5 kg en bas si toutes les reps passent. RIR 1-2.'},
   {n:4,t:'Pic',d:'Mêmes séries, charges max. RIR 0-1 sur la dernière série des gros exercices.'},
-  {n:5,t:'Décharge',d:'Moitié des séries, charges à 70 %, isométriques genoux conservés. Course : 3 sorties tranquilles.'}
+  {n:5,t:'Décharge',d:'Moitié des séries, charges à 70 %, isométriques genoux conservés.'}
 ];
 var TYPES={
   load:  [{k:'a',u:'kg',m:'decimal'},{k:'b',u:'reps',m:'numeric'}],
@@ -486,7 +481,7 @@ var TYPES={
   run:   [{k:'a',u:'km',m:'decimal'},{k:'b',u:'min',m:'decimal'},{k:'c',u:'bpm',m:'numeric'}],
   check: []
 };
-var REC=['squat','rdl','dev_couche','dev_incl_h','dev_mil','tractions','dips','row_appuye','hip_thrust','saut_vert','saut_approche','box_jump','course'];
+var REC=['squat','trapbar','rdl','hip_thrust','split_atg','dev_couche','dev_incl_h','dev_mil','tractions','dips','row_appuye'];
 var PLATES=[20,15,10,5,2.5,1.25];
 
 /* ---------- Outils ---------- */
@@ -564,13 +559,17 @@ var state={
   ready:false, mode:'local', sync:'ok', syncCode:null,
   sessions:{}, profile:{cycleStart:null, weights:[]},
   view:'home', tab:'accueil', current:null,
-  expanded:{}, info:{}, calMonth:null, jumpEx:'saut_vert', justOk:null
+  expanded:{}, info:{}, calMonth:null, forceEx:'squat', justOk:null
 };
 function sortDesc(a,b){ if(a.date!==b.date) return a.date<b.date?1:-1; return (b.startedAt||0)-(a.startedAt||0); }
 function allSessions(){ return Object.keys(state.sessions).map(function(k){ return state.sessions[k]; }); }
 function doneSessions(){ return allSessions().filter(function(s){ return s.done; }).sort(sortDesc); }
 function openSessions(){ return allSessions().filter(function(s){ return !s.done; }).sort(sortDesc); }
 function cur(){ return state.sessions[state.current]; }
+function progName(key,s){
+  if(s && s.done && s.sets) for(var i=0;i<OLD_BY_EX.length;i++){ var o=OLD_BY_EX[i]; if(o[0]===key && s.sets[o[1]] && okRows(s,o[1]).length) return o[2]; }
+  var p=prog(key); return p?p.name:(OLD_NAMES[key]||key);
+}
 function prog(key){ for(var i=0;i<P.length;i++) if(P[i].key===key) return P[i]; return null; }
 function exDef(key,id){ var p=prog(key); if(p) for(var i=0;i<p.ex.length;i++) if(p.ex[i].id===id) return p.ex[i]; return EX[id]; }
 function tOf(e){ return (e&&e.t) || 'load'; }
@@ -645,7 +644,8 @@ function paintSync(){
 /* ---------- Logique d'entraînement ---------- */
 function runTarget(e,w){ return e && e.km ? e.km[wkClamp(w)-1] : null; }
 function blankSets(e,w){ var t=tOf(e), n=(t==='check'||t==='cardio'||t==='run')?1:(setsOf(e,w)||3), a=[]; for(var i=0;i<n;i++) a.push(t==='run'?{a:null,b:null,c:null,ok:false}:{a:null,b:null,ok:false}); return a; }
-function ensureSets(s){ var p=prog(s.key); if(!p) return; s.sets=s.sets||{}; p.ex.forEach(function(e){ if(!s.sets[e.id]) s.sets[e.id]=blankSets(e,s.week); }); }
+function ensureSets(s){ var p=prog(s.key); if(!p) return; s.sets=s.sets||{}; p.ex.forEach(function(e){ if(!s.sets[e.id]) s.sets[e.id]=blankSets(e,s.week); });
+  if(!s.done){ var ids=p.ex.map(function(e){ return e.id; }); Object.keys(s.sets).forEach(function(id){ if(ids.indexOf(id)<0 && !okRows(s,id).length) delete s.sets[id]; }); } }
 function lastFor(exId, excludeId){
   var list=doneSessions();
   for(var i=0;i<list.length;i++){ var s=list[i]; if(s.id!==excludeId && okRows(s,exId).length) return s; }
@@ -763,12 +763,13 @@ function plannedKm(w){ var k=0; P.forEach(function(p){ p.ex.forEach(function(e){
 function weekRange(d){ var m=mondayOf(d||new Date()); return [dstr(m), dstr(addDays(m,6))]; }
 function sessionsInRange(a,b,all){ return (all?allSessions():doneSessions()).filter(function(s){ return s.date>=a && s.date<=b; }); }
 function weekNow(){
-  var r=weekRange(), list=sessionsInRange(r[0],r[1],true), w=currentWeek(), o={km:0,sets:0,done:0};
+  var r=weekRange(), list=sessionsInRange(r[0],r[1],true), w=currentWeek(), o={sets:0,done:0,doneT:P.length,setsT:0};
   list.forEach(function(s){
-    Object.keys(s.sets||{}).forEach(function(id){ var e=EX[id], t=tOf(e); if(!e) return; okRows(s,id).forEach(function(rw){ if(t==='run' && rw.a>0) o.km+=rw.a; else if(t!=='check' && t!=='cardio' && t!=='run' && s.key!=='CL') o.sets++; }); });
-    if(s.done && s.key!=='CL') o.done++;
+    if(!prog(s.key)) return;
+    Object.keys(s.sets||{}).forEach(function(id){ var e=EX[id], t=tOf(e); if(!e) return; if(t!=='check' && t!=='cardio' && t!=='run') o.sets+=okRows(s,id).length; });
+    if(s.done) o.done++;
   });
-  o.kmT=plannedKm(w); o.setsT=0; P.forEach(function(p){ if(p.key!=='CL') o.setsT+=plannedSets(p,w); });
+  P.forEach(function(p){ o.setsT+=plannedSets(p,w); });
   return o;
 }
 function weeklySeries(n){
@@ -859,7 +860,7 @@ function heroBlock(){
     var p=prog(key), doneT=doneSessions().filter(function(s){ return s.date===today && s.key===key; })[0];
     if(doneT){
       var sd=sessionStats(doneT), nextK=PLAN[(di+1)%7], np=nextK?prog(nextK):null;
-      return '<section class="hero">'+head+'<h2 class="hero-t">Séance faite</h2><p class="hero-s">'+esc(p.name)+(np?'. Demain : '+esc(np.name)+'.':'. Demain : '+(di===4?'match.':'repos.'))+'</p>'+factsHtml(statFacts(sd))+'<button type="button" class="ghost" data-act="detail" data-id="'+doneT.id+'">Voir le détail</button></section>';
+      return '<section class="hero">'+head+'<h2 class="hero-t">Séance faite</h2><p class="hero-s">'+esc(p.name)+(np?'. Demain : '+esc(np.name)+'.':'. Demain : repos.')+'</p>'+factsHtml(statFacts(sd))+'<button type="button" class="ghost" data-act="detail" data-id="'+doneT.id+'">Voir le détail</button></section>';
     }
     var hasRun=p.ex.filter(function(e){ return tOf(e)==='run'; })[0];
     var f=[[p.ex.length,'exercices'],[plannedSets(p,w),'séries']];
@@ -867,10 +868,7 @@ function heroBlock(){
     var em=estimateMin(p,w); f.push(em>=60?[Math.floor(em/60)+'h'+pad(em%60),'environ']:[em,'min environ']);
     return '<section class="hero">'+head+'<h2 class="hero-t">'+esc(p.name)+'</h2><p class="hero-s">'+esc(p.sub)+'</p>'+factsHtml(f)+'<button type="button" class="cta" data-act="start" data-key="'+key+'">'+icon('play',22)+'Démarrer la séance</button></section>';
   }
-  if(di===5){
-    return '<section class="hero">'+head+'<h2 class="hero-t">Jour de match</h2><p class="hero-s">Échauffe tes épaules et fais tes approches avant le match. Le bloc Club te guide.</p><div style="height:14px"></div><button type="button" class="cta" data-act="start" data-key="CL">'+icon('play',22)+'Ouvrir le bloc Club</button></section>';
-  }
-  return '<section class="hero">'+head+'<h2 class="hero-t">Repos</h2><p class="hero-s">10 minutes de mobilité, puis récupère. Demain : Haut A.</p><ol class="mob"><li><b>1</b>Couch stretch, 60 s par côté</li><li><b>2</b>90/90, 8 passages</li><li><b>3</b>Jefferson curl léger, 2 × 8</li><li><b>4</b>Dislocations d’épaules avec une serviette, 2 × 10</li><li><b>5</b>Squat profond tenu, 2 × 45 s</li></ol></section>';
+  return '<section class="hero">'+head+'<h2 class="hero-t">Repos</h2><p class="hero-s">10 minutes de mobilité, puis récupère. '+(di===6?'Demain : Haut A.':'Demain : repos aussi.')+'</p><ol class="mob"><li><b>1</b>Couch stretch, 60 s par côté</li><li><b>2</b>90/90, 8 passages</li><li><b>3</b>Jefferson curl léger, 2 × 8</li><li><b>4</b>Dislocations d’épaules avec une serviette, 2 × 10</li><li><b>5</b>Squat profond tenu, 2 × 45 s</li></ol></section>';
 }
 function statFacts(st){
   var f=[[st.sets,'séries']];
@@ -891,8 +889,8 @@ function weekStrip(){
     else if(open){ mark='<span class="dot open"></span>'; lab='en cours'; act='data-act="open" data-id="'+open.id+'"'; }
     else if(p && ds<today){ mark='<span class="dot miss"></span>'; lab='manquée'; act='data-act="start" data-key="'+key+'" data-date="'+ds+'"'; }
     else if(p){ mark='<span class="dot plan"></span>'; lab='prévue'; act=ds===today?'data-act="start" data-key="'+key+'"':'data-act="soon" data-key="'+key+'" data-date="'+ds+'"'; }
-    else { mark='<span class="dot off">'+(i===5?'Match':'Repos')+'</span>'; lab=i===5?'match':'repos'; act=i===5?'data-act="start" data-key="CL"':''; }
-    var name=p?p.name:(i===5?'Match':'Repos');
+    else { mark='<span class="dot off">Repos</span>'; lab='repos'; act=''; }
+    var name=p?p.name:'Repos';
     h+='<button type="button" class="day'+(ds===today?' today':'')+'" '+act+' aria-label="'+esc(cap(DAYS[d.getDay()])+' '+d.getDate()+', '+name+', '+lab)+'"><span class="dl">'+DL[i]+'</span><span class="dn">'+d.getDate()+'</span>'+mark+'</button>';
   }
   return h+'</div>';
@@ -900,7 +898,7 @@ function weekStrip(){
 function metersBlock(){
   var o=weekNow();
   function meter(label,v,t,unit){ var pct=t?Math.min(100,Math.round(v/t*100)):0; return '<div class="meter"><div class="ml">'+label+'</div><div class="mv">'+fnum(Math.round(v*10)/10)+'<small> / '+t+' '+unit+'</small></div><div class="bar"><i style="width:'+pct+'%"></i></div></div>'; }
-  return '<div class="meters">'+meter('Course cette semaine',o.km,o.kmT,'km')+meter('Séries cette semaine',o.sets,o.setsT,'')+'</div>';
+  return '<div class="meters">'+meter('Séances cette semaine',o.done,o.doneT,'')+meter('Séries cette semaine',o.sets,o.setsT,'')+'</div>';
 }
 function cycleBlock(){
   var w=currentWeek(), W=WEEKS[w-1];
@@ -928,7 +926,7 @@ function tabHistory(){
     var meta=[g.list.length+' séance'+(g.list.length>1?'s':'')]; if(ton>0) meta.push(fmtTon(ton)); if(km>0) meta.push(fnum(Math.round(km*10)/10)+' km');
     h+='<div class="hweek"><h3>Semaine du '+esc(fmtDay(g.key))+'</h3><span>'+esc(meta.join(', '))+'</span></div>';
     g.list.forEach(function(s){
-      var p=prog(s.key)||{name:s.key}, st=s._st, d=pdate(s.date);
+      var p={name:progName(s.key,s)}, st=s._st, d=pdate(s.date);
       var m=[st.sets+' séries']; if(st.ton>0) m.push(fmtTon(st.ton)); if(st.km>0) m.push(fnum(Math.round(st.km*10)/10)+' km'); if(st.dur) m.push(fmtDur(st.dur));
       h+='<button type="button" class="hrow" data-act="detail" data-id="'+s.id+'"><span class="hd"><small>'+DAYS[d.getDay()].slice(0,3)+'.</small>'+d.getDate()+'</span><span><strong>'+esc(p.name)+'</strong><span class="hm">'+esc(m.join(', '))+'</span></span><span class="st">'+(st.pr?'<span class="prc">'+icon('trophy',16)+st.pr+'</span>':'')+icon('chev',18)+'</span></button>';
     });
@@ -959,25 +957,20 @@ function tabStats(){
   var h='<h2 class="h2 first">Stats</h2><div class="tiles">';
   h+=tile('Séances cette semaine', cw.n+'<small> / 5</small>', 'Cycle : semaine '+w);
   h+=tile('Soulevé cette semaine', esc(fmtTon(cw.ton)), 'Semaine dernière : '+fmtTon(pw.ton));
-  h+=tile('Course cette semaine', fnum(Math.round(o.km*10)/10)+'<small> / '+o.kmT+' km</small>', 'Semaine dernière : '+fnum(Math.round(pw.km*10)/10)+' km');
+  h+=tile('Séries cette semaine', o.sets+'<small> / '+o.setsT+'</small>', 'Semaine dernière : '+pw.sets);
   h+=tile('Records sur 30 jours', String(prs), prs?'Continue comme ça':'Les records arrivent avec les charges');
   h+='</div>';
-  /* Détente */
-  var jx=state.jumpEx, jl=[['saut_vert','Saut vertical'],['saut_approche','Approche 3 pas'],['box_jump','Box jump']];
-  var jp=seriesBest(jx);
-  h+='<section class="card"><h3>Détente</h3><p class="sub">Meilleure hauteur par séance, en cm</p><div class="segs" role="group" aria-label="Choix du saut">'+jl.map(function(j){ return '<button type="button" data-act="jumpex" data-ex="'+j[0]+'" aria-pressed="'+(jx===j[0])+'">'+j[1]+'</button>'; }).join('')+'</div>';
-  if(jp.length>=2) h+=lineChart(jp.slice(-24),{label:'Détente',fmt:function(v){ return fnum(v)+' cm'; },tick:function(v){ return fnum(v); }})+valsTable(jp.slice().reverse(),'Hauteur',function(v){ return fnum(v)+' cm'; });
-  else h+='<p class="empty">'+(jp.length?'Encore une séance avec ce saut pour tracer la courbe.':'Note la hauteur atteinte en cm à chaque saut : ta courbe de détente apparaîtra ici.')+'</p>';
+  /* Force */
+  var fx=state.forceEx, fl=[['squat','Squat'],['trapbar','Trap bar'],['dev_couche','Couché'],['dev_mil','Militaire']];
+  var fp=seriesBest(fx), fk=function(v){ return fnum(Math.round(v*2)/2)+' kg'; };
+  h+='<section class="card"><h3>Force</h3><p class="sub">1RM estimé par séance, d’après ta meilleure série</p><div class="segs" role="group" aria-label="Choix de l’exercice">'+fl.map(function(j){ return '<button type="button" data-act="forceex" data-ex="'+j[0]+'" aria-pressed="'+(fx===j[0])+'">'+j[1]+'</button>'; }).join('')+'</div>';
+  if(fp.length>=2) h+=lineChart(fp.slice(-24),{label:'Force',fmt:fk,tick:function(v){ return fnum(v); }})+valsTable(fp.slice().reverse(),'1RM estimé',fk);
+  else h+='<p class="empty">'+(fp.length?'Encore une séance avec cet exercice pour tracer la courbe.':'Valide tes séries avec la charge et les reps : ta courbe de force apparaîtra ici.')+'</p>';
   h+='</section>';
   /* Tonnage */
   var tdat=ws.map(function(x,i){ return {label:fmtShort(x.key),tip:'Semaine du '+fmtDay(x.key)+(i===ws.length-1?' (en cours)':''),v:x.ton,dim:i===ws.length-1}; });
   h+='<section class="card"><h3>Charge soulevée par semaine</h3><p class="sub">Somme des kg × reps, 12 dernières semaines. La semaine en cours est plus claire.</p>';
   h+=tdat.some(function(d){ return d.v>0; }) ? colChart(tdat,{label:'Charge soulevée par semaine',fmt:fmtTon,tick:function(v){ return v>=1000?fnum(v/1000)+' t':fint(v); }})+valsTable(tdat.slice().reverse(),'Soulevé',fmtTon,true) : '<p class="empty">Termine des séances pour voir ta charge par semaine.</p>';
-  h+='</section>';
-  /* Course */
-  var kdat=ws.map(function(x,i){ return {label:fmtShort(x.key),tip:'Semaine du '+fmtDay(x.key)+(i===ws.length-1?' (en cours)':''),v:Math.round(x.km*10)/10,dim:i===ws.length-1}; });
-  h+='<section class="card"><h3>Course par semaine</h3><p class="sub">Kilomètres en Z2, objectif de la semaine : '+o.kmT+' km</p>';
-  h+=kdat.some(function(d){ return d.v>0; }) ? colChart(kdat,{label:'Course par semaine',fmt:function(v){ return fnum(v)+' km'; },tick:function(v){ return fnum(v); }})+valsTable(kdat.slice().reverse(),'Distance',function(v){ return fnum(v)+' km'; },true) : '<p class="empty">Tes sorties validées apparaîtront ici.</p>';
   h+='</section>';
   /* Volume par muscle */
   var mv=muscleVolume(w);
@@ -1030,7 +1023,7 @@ function tabWeight(){
     var r=(rate>=0?'+':'')+fnum(Math.round(rate*100)/100)+' kg par semaine. ';
     if(rate>0.35) msg=r+'Plus rapide que la cible de +0,25 : réduis d’environ 150 kcal par jour.';
     else if(rate>=0.1) msg=r+'Dans la cible, continue comme ça.';
-    else msg=r+'Sous la cible de +0,25 : ajoute environ 200 kcal par jour. Jours de course : environ 70 kcal de plus par km couru.';
+    else msg=r+'Sous la cible de +0,25 : ajoute environ 200 kcal par jour.';
   }
   h+='<section class="card"><div class="wbig">'+fnum(last.kg)+' <small>kg</small></div><p class="sub" style="margin-top:6px">'+esc(msg)+'</p>';
   var pts=w.slice(-60).map(function(x){ return {t:pdate(x.d).getTime(),v:x.kg,label:fmtDate(x.d)}; });
@@ -1134,7 +1127,7 @@ function scrollToNext(exId){
 
 /* Détail d'une séance */
 function viewDetail(){
-  var s=cur(), p=prog(s.key)||{name:s.key,ex:[],short:''}, st=sessionStats(s), d=pdate(s.date);
+  var s=cur(), p0=prog(s.key), p={name:progName(s.key,s),ex:p0?p0.ex:[],short:p0?p0.short:''}, st=sessionStats(s), d=pdate(s.date);
   var h='<header class="sb"><div class="sb-in"><button type="button" class="ib" data-act="back-hist" aria-label="Retour à l’historique">'+icon('back')+'</button><div class="sb-t"><strong>'+esc(p.name)+'</strong><span>'+esc(fmtLong(d))+', semaine '+wkClamp(s.week)+'</span></div><div class="sb-s"><b>'+st.sets+'</b><span>séries</span></div></div></header><main class="wrap"><div class="dgrid">';
   h+=tile('Soulevé', st.ton>0?esc(fmtTon(st.ton)):'0', '');
   h+=st.km>0 ? tile('Course', fnum(Math.round(st.km*10)/10)+'<small> km</small>', '') : tile('Validées', st.done+'<small> / '+st.total+'</small>', '');
@@ -1148,7 +1141,7 @@ function viewDetail(){
     h+='<div class="dex"><h3>'+esc(e.n)+'</h3><p>'+esc(tOf(e)==='check'?'Fait':rows.map(function(r){ return fmtSet(e,r); }).join(', '))+'</p>'+(prRows.length?'<span class="pr">'+icon('trophy',15)+esc(prText(e,prRows[prRows.length-1]))+'</span>':'')+'</div>';
   });
   if(s.note) h+='<div class="dnote">'+esc(s.note)+'</div>';
-  h+='<div class="actions"><button type="button" class="ghost" data-act="edit">Modifier la séance</button><button type="button" class="danger" data-act="delsess">Supprimer cette séance</button></div></main>';
+  h+='<div class="actions">'+(prog(s.key)?'<button type="button" class="ghost" data-act="edit">Modifier la séance</button>':'')+'<button type="button" class="danger" data-act="delsess">Supprimer cette séance</button></div></main>';
   return h;
 }
 
@@ -1414,7 +1407,7 @@ function startSession(key,date){
   state.expanded={}; state.info={};
   saveSession(s,0); openSession(s.id);
 }
-function openSession(id){ state.current=id; state.view='session'; state.expanded={}; state.info={}; closeSheet(); render(); window.scrollTo(0,0); }
+function openSession(id){ var os=state.sessions[id]; state.current=id; state.view=(os && !prog(os.key))?'detail':'session'; state.expanded={}; state.info={}; closeSheet(); render(); window.scrollTo(0,0); }
 function goHome(tab){ flushAll(); state.view='home'; state.current=null; if(tab) state.tab=tab; render(); window.scrollTo(0,0); }
 function toggleOk(sec,i,btn){
   var s=cur(); if(!s) return;
@@ -1476,7 +1469,7 @@ document.addEventListener('click', function(ev){
     case 'cal':
       var ym=state.calMonth||todayStr().slice(0,7), dt=new Date(+ym.slice(0,4), +ym.slice(5,7)-1+(+b.getAttribute('data-d')), 1);
       var nk=dt.getFullYear()+'-'+pad(dt.getMonth()+1); if(nk>todayStr().slice(0,7)) break; state.calMonth=nk; render(); break;
-    case 'jumpex': state.jumpEx=b.getAttribute('data-ex'); render(); break;
+    case 'forceex': state.forceEx=b.getAttribute('data-ex'); render(); break;
     case 'wadd':
       var kg=num($('wkg').value), d=$('wdate').value||todayStr();
       if(kg==null || kg<30 || kg>200){ toast('Entre un poids entre 30 et 200 kg'); break; }
