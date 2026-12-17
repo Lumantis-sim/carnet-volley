@@ -382,7 +382,7 @@ h1,h2,h3,p{margin:0}
 (function(){
 'use strict';
 var STANDALONE=true;
-var VERSION='6.0';
+var VERSION='6.1';
 
 /* ---------- Programme ---------- */
 /* Séries par semaine de cycle (1 à 5) */
@@ -400,7 +400,7 @@ var P=[
     {id:'elev_lat_poulie',n:'Élévations latérales poulie, 1 bras',d:'Câble derrière le corps, monte jusqu’à l’épaule, zéro haussement. Par bras',s:I,r:'12-15',rest:45,m:'epaules',inc:2.5},
     {id:'curl_incl',n:'Curl incliné haltères',d:'Superset : enchaîne direct avec l’extension triceps corde, puis repos',s:I,r:'10-12',rest:15,m:'biceps',inc:2},
     {id:'pushdown',n:'Extension triceps poulie haute, corde',d:'Coudes collés au corps, écarte la corde en bas',s:I,r:'12-15',rest:75,m:'triceps',inc:2.5},
-    {id:'mcgill',n:'McGill Big 3',d:'Curl-up, gainage latéral, bird dog : 3 × 10 s chacun, par côté',t:'check'}
+    {id:'ab_wheel',n:'Roue abdominale à genoux',d:'Bassin rentré, fesses serrées, va aussi loin que possible sans cambrer, aller en 3 s. Protège le bas du dos à l’armé du smash',s:S,r:'6-10',t:'body',rest:75,m:'tronc'}
   ]},
   {key:'S2',short:'Mar',name:'Bas force',sub:'Squat, quadris, genoux, mollets',ex:[
     {id:'echauf_bas',n:'Échauffement bas du corps',d:'Vélo 5 min, 90/90 × 8 par côté, goblet squat léger 2 × 8, pont fessier 2 × 10',t:'check'},
@@ -425,7 +425,6 @@ var P=[
     {id:'face_pull',g:'Épaules et trapèzes',n:'Face pull corde',d:'Corde à hauteur des yeux, tire vers le front en écartant les mains',s:I,r:'15-20',rest:45,m:'trapezes',inc:2.5},
     {id:'rot_ext',g:'Épaules et trapèzes',n:'Rotation externe poulie, position de smash',d:'Coude à hauteur d’épaule plié à 90°, descente lente 3 s. Par bras',s:I,r:'15',rest:45,inc:1},
     {id:'back_ext',g:'Tronc',n:'Back extension 45°',d:'Monte jusqu’à l’alignement du corps, pas plus haut',s:S,r:'15',rest:60,m:'tronc',inc:2.5},
-    {id:'dead_bug',g:'Tronc',n:'Dead bug lesté',d:'Haltère léger bras tendus, bas du dos collé au sol. Par côté',s:S,r:'10',rest:45,m:'tronc',inc:1},
     {id:'suitcase',g:'Tronc',n:'Tenue valise, 1 haltère',d:'Un haltère lourd dans une main, debout immobile, épaules à niveau, sans te pencher. Par côté',s:S,r:'30"',t:'time',rest:45,m:'tronc'},
     {id:'crunch_poulie',g:'Tronc',n:'Crunch poulie haute à genoux',d:'Enroule la colonne, coudes vers les cuisses, hanches fixes',s:I,r:'12-15',rest:60,m:'tronc',inc:2.5}
   ]},
@@ -457,7 +456,7 @@ var P=[
 var EX={};
 P.forEach(function(p){ p.ex.forEach(function(e){ if(!EX[e.id]) EX[e.id]=e; }); });
 /* Exercices retirés du programme : gardés pour afficher l'historique */
-var LEGACY=[{id:'z2',n:'Vélo ou rameur Z2',t:'cardio'},{id:'row_barre',n:'Rowing barre pronation'},{id:'trapbar_jump',n:'Trap bar jump'},{id:'medball',n:'Rotations med ball'},{id:'course',n:'Course Z2',t:'run'},{id:'pogo',n:'Pogo jumps',t:'body',nopr:1},{id:'box_jump',n:'Box jump',t:'jump'},{id:'sprint_bike',n:'Sprint vélo',t:'timebw',nopr:1},{id:'stick',n:'Réception depuis box 40 cm',t:'body',nopr:1},{id:'saut_vert',n:'Saut vertical 2 appuis',t:'jump'},{id:'drop_jump',n:'Drop jump',t:'body',nopr:1},{id:'squat_jump',n:'Squat jump haltères'},{id:'chopper',n:'Wood chopper poulie'},{id:'echauf_club',n:'Échauffement épaules sans matériel',t:'check'},{id:'approches',n:'Approches progressives',t:'check'},{id:'saut_approche',n:'Approche 3 pas + saut max',t:'jump'},{id:'retour_club',n:'Retour au calme',t:'check'}];
+var LEGACY=[{id:'z2',n:'Vélo ou rameur Z2',t:'cardio'},{id:'row_barre',n:'Rowing barre pronation'},{id:'trapbar_jump',n:'Trap bar jump'},{id:'medball',n:'Rotations med ball'},{id:'course',n:'Course Z2',t:'run'},{id:'pogo',n:'Pogo jumps',t:'body',nopr:1},{id:'box_jump',n:'Box jump',t:'jump'},{id:'sprint_bike',n:'Sprint vélo',t:'timebw',nopr:1},{id:'stick',n:'Réception depuis box 40 cm',t:'body',nopr:1},{id:'saut_vert',n:'Saut vertical 2 appuis',t:'jump'},{id:'drop_jump',n:'Drop jump',t:'body',nopr:1},{id:'squat_jump',n:'Squat jump haltères'},{id:'chopper',n:'Wood chopper poulie'},{id:'echauf_club',n:'Échauffement épaules sans matériel',t:'check'},{id:'approches',n:'Approches progressives',t:'check'},{id:'saut_approche',n:'Approche 3 pas + saut max',t:'jump'},{id:'retour_club',n:'Retour au calme',t:'check'},{id:'mcgill',n:'McGill Big 3',t:'check'},{id:'dead_bug',n:'Dead bug lesté'}];
 var OLD_NAMES={CL:'Bloc volley'};
 /* Nom des anciennes versions d'une séance, reconnues à un exercice retiré */
 var OLD_BY_EX=[['S2','pogo','Bas force + plyo'],['S3','course','Course + prehab'],['S5','saut_vert','Détente + puissance'],['S5','sprint_bike','Détente + puissance']];
